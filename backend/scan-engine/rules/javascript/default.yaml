@@ -1,0 +1,166 @@
+rules:
+  # JavaScript/TypeScript Security Rules
+
+  - id: JS001
+    name: DOM XSS
+    severity: critical
+    description: Detects DOM-based Cross-Site Scripting
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "innerHTML = $VAR"
+        message: Potential XSS via innerHTML
+      - pattern: "document.write($VAR)"
+        message: Potential XSS via document.write
+      - pattern: "outerHTML = $VAR"
+        message: Potential XSS via outerHTML
+      - pattern: "$($VAR).html("
+        message: Potential XSS via jQuery html()
+    cwe: CWE-79
+    owasp: A03:2021-Injection
+
+  - id: JS002
+    name: Eval Usage
+    severity: high
+    description: Detects eval usage which can lead to code injection
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "eval($VAR)"
+        message: Avoid eval - can lead to code injection
+      - pattern: "new Function($VAR)"
+        message: new Function is similar to eval
+      - pattern: "setTimeout($VAR,"
+        message: setTimeout with string can be dangerous
+      - pattern: "setInterval($VAR,"
+        message: setInterval with string can be dangerous
+    cwe: CWE-95
+    owasp: A03:2021-Injection
+
+  - id: JS003
+    name: SQL Injection
+    severity: critical
+    description: Detects SQL injection in JavaScript
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "query(`${"
+        message: Potential SQL injection in template literal
+      - pattern: "execute(`${"
+        message: Potential SQL injection in template literal
+      - pattern: "$SQL + $VAR"
+        message: Potential SQL injection via string concatenation
+    cwe: CWE-89
+    owasp: A03:2021-Injection
+
+  - id: JS004
+    name: Command Injection
+    severity: critical
+    description: Detects command injection in Node.js
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "exec($VAR,"
+        message: Potential command injection via child_process.exec
+      - pattern: "spawn($VAR,"
+        message: Review spawn usage for command injection
+      - pattern: "execSync($VAR)"
+        message: Potential command injection via execSync
+    cwe: CWE-78
+    owasp: A03:2021-Injection
+
+  - id: JS005
+    name: Path Traversal
+    severity: high
+    description: Detects path traversal vulnerabilities
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "fs.readFile($VAR"
+        message: Check for path traversal in file path
+      - pattern: "fs.writeFile($VAR"
+        message: Check for path traversal in file path
+      - pattern: "path.join(__dirname, $VAR"
+        message: Potential path traversal via user input
+      - pattern: "res.sendFile($VAR"
+        message: Potential path traversal in file download
+      - pattern: "res.download($VAR"
+        message: Potential path traversal in file download
+    cwe: CWE-22
+    owasp: A01:2021-Broken Access Control
+
+  - id: JS006
+    name: Hardcoded Credentials
+    severity: high
+    description: Detects hardcoded credentials
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "password = \""
+        message: Hardcoded password detected
+      - pattern: "apiKey = \""
+        message: Hardcoded API key detected
+      - pattern: "api_key = \""
+        message: Hardcoded API key detected
+      - pattern: "secret = \""
+        message: Hardcoded secret detected
+      - pattern: "token = \""
+        message: Hardcoded token detected
+      - pattern: "Authorization: \"Basic"
+        message: Hardcoded Basic auth detected
+    cwe: CWE-798
+    owasp: A07:2021-Identification and Authentication Failures
+
+  - id: JS007
+    name: SSRF
+    severity: high
+    description: Detects Server-Side Request Forgery
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "fetch($VAR"
+        message: Potential SSRF - validate URL
+      - pattern: "axios.get($VAR"
+        message: Potential SSRF - validate URL
+      - pattern: "axios.post($VAR"
+        message: Potential SSRF - validate URL
+      - pattern: "request($VAR"
+        message: Potential SSRF - validate URL
+    cwe: CWE-918
+    owasp: A10:2021-Server-Side Request Forgery
+
+  - id: JS008
+    name: Prototype Pollution
+    severity: high
+    description: Detects prototype pollution vulnerabilities
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "Object.assign({}, $VAR"
+        message: Check for prototype pollution
+      - pattern: "__proto__"
+        message: Direct __proto__ access
+      - pattern: "merge($VAR"
+        message: Check deep merge for prototype pollution
+    cwe: CWE-1321
+    owasp: A05:2021-Security Misconfiguration
+
+  - id: JS009
+    name: Insecure Random
+    severity: medium
+    description: Detects use of Math.random for security purposes
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "Math.random()"
+        message: Math.random is not cryptographically secure
+      - pattern: "Math.random().toString("
+        message: Math.random is not cryptographically secure
+    cwe: CWE-338
+    owasp: A02:2021-Cryptographic Failures
+
+  - id: JS010
+    name: JWT Issues
+    severity: high
+    description: Detects JWT security issues
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: "jwt.verify($VAR, \""
+        message: Hardcoded JWT secret
+      - pattern: "algorithm: \"none\""
+        message: JWT none algorithm is insecure
+      - pattern: "algorithms: [\"HS256\"]"
+        message: Consider using RS256 for better security
+    cwe: CWE-327
+    owasp: A07:2021-Identification and Authentication Failures

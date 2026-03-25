@@ -1,1 +1,2 @@
 commit	feature	status	time_spent	description
+822dfb1	project-init	keep	30min	Initial project structure: backend services, scan engine, frontend, docker-compose, CI/CD

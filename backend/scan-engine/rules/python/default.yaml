@@ -1,0 +1,164 @@
+rules:
+  # Python Security Rules
+
+  - id: PY001
+    name: SQL Injection
+    severity: critical
+    description: Detects potential SQL injection vulnerabilities
+    languages: [python]
+    patterns:
+      - pattern: "cursor.execute($SQL + $VAR)"
+        message: Potential SQL injection - use parameterized queries
+      - pattern: "connection.execute($SQL + $VAR)"
+        message: Potential SQL injection - use parameterized queries
+      - pattern: "f\"SELECT {...}{$VAR}"
+        message: Potential SQL injection in f-string
+      - pattern: "f\"INSERT {...}{$VAR}"
+        message: Potential SQL injection in f-string
+      - pattern: "f\"UPDATE {...}{$VAR}"
+        message: Potential SQL injection in f-string
+      - pattern: "f\"DELETE {...}{$VAR}"
+        message: Potential SQL injection in f-string
+    cwe: CWE-89
+    owasp: A03:2021-Injection
+    references:
+      - https://owasp.org/www-community/attacks/SQL_Injection
+
+  - id: PY002
+    name: Command Injection
+    severity: critical
+    description: Detects command injection vulnerabilities
+    languages: [python]
+    patterns:
+      - pattern: "os.system($VAR)"
+        message: Command injection via os.system
+      - pattern: "os.popen($VAR)"
+        message: Command injection via os.popen
+      - pattern: "subprocess.call($VAR, shell=True)"
+        message: Command injection via shell=True
+      - pattern: "subprocess.Popen($VAR, shell=True)"
+        message: Command injection via shell=True
+    cwe: CWE-78
+    owasp: A03:2021-Injection
+
+  - id: PY003
+    name: Code Injection
+    severity: critical
+    description: Detects code injection vulnerabilities
+    languages: [python]
+    patterns:
+      - pattern: "eval($VAR)"
+        message: Code injection via eval
+      - pattern: "exec($VAR)"
+        message: Code injection via exec
+      - pattern: "compile($VAR, ...)"
+        message: Potential code injection via compile
+    cwe: CWE-94
+    owasp: A03:2021-Injection
+
+  - id: PY004
+    name: Path Traversal
+    severity: high
+    description: Detects path traversal vulnerabilities
+    languages: [python]
+    patterns:
+      - pattern: "open($VAR +"
+        message: Potential path traversal
+      - pattern: "os.path.join($BASE, $VAR)"
+        message: Check for path traversal in join
+      - pattern: "send_file($VAR)"
+        message: Potential path traversal in file download
+    cwe: CWE-22
+    owasp: A01:2021-Broken Access Control
+
+  - id: PY005
+    name: Hardcoded Credentials
+    severity: high
+    description: Detects hardcoded credentials
+    languages: [python]
+    patterns:
+      - pattern: "password = \""
+        message: Hardcoded password detected
+      - pattern: "api_key = \""
+        message: Hardcoded API key detected
+      - pattern: "secret = \""
+        message: Hardcoded secret detected
+      - pattern: "token = \""
+        message: Hardcoded token detected
+    cwe: CWE-798
+    owasp: A07:2021-Identification and Authentication Failures
+
+  - id: PY006
+    name: Unsafe Deserialization
+    severity: critical
+    description: Detects unsafe deserialization
+    languages: [python]
+    patterns:
+      - pattern: "pickle.loads($VAR)"
+        message: Unsafe pickle deserialization
+      - pattern: "pickle.load($FILE)"
+        message: Unsafe pickle deserialization
+      - pattern: "yaml.load($VAR)"
+        message: Unsafe YAML loading - use yaml.safe_load
+      - pattern: "marshal.loads($VAR)"
+        message: Unsafe marshal deserialization
+    cwe: CWE-502
+    owasp: A08:2021-Software and Data Integrity Failures
+
+  - id: PY007
+    name: SSRF
+    severity: high
+    description: Detects Server-Side Request Forgery
+    languages: [python]
+    patterns:
+      - pattern: "requests.get($VAR)"
+        message: Potential SSRF - validate URL
+      - pattern: "requests.post($VAR)"
+        message: Potential SSRF - validate URL
+      - pattern: "urllib.request.urlopen($VAR)"
+        message: Potential SSRF - validate URL
+      - pattern: "httpx.get($VAR)"
+        message: Potential SSRF - validate URL
+    cwe: CWE-918
+    owasp: A10:2021-Server-Side Request Forgery
+
+  - id: PY008
+    name: XML External Entity
+    severity: high
+    description: Detects XXE vulnerabilities
+    languages: [python]
+    patterns:
+      - pattern: "xml.etree.ElementTree.parse($VAR)"
+        message: Potential XXE - use defusedxml
+      - pattern: "lxml.etree.parse($VAR)"
+        message: Potential XXE - disable external entities
+    cwe: CWE-611
+    owasp: A05:2021-Security Misconfiguration
+
+  - id: PY009
+    name: Weak Cryptography
+    severity: medium
+    description: Detects weak cryptographic practices
+    languages: [python]
+    patterns:
+      - pattern: "hashlib.md5("
+        message: MD5 is not secure for cryptographic purposes
+      - pattern: "hashlib.sha1("
+        message: SHA1 is not secure for cryptographic purposes
+      - pattern: "random.random()"
+        message: Use secrets module for security-sensitive random numbers
+    cwe: CWE-327
+    owasp: A02:2021-Cryptographic Failures
+
+  - id: PY010
+    name: Debug Mode Enabled
+    severity: medium
+    description: Detects debug mode in production
+    languages: [python]
+    patterns:
+      - pattern: "DEBUG = True"
+        message: Debug mode should be disabled in production
+      - pattern: "app.run(debug=True)"
+        message: Flask debug mode should be disabled in production
+    cwe: CWE-215
+    owasp: A05:2021-Security Misconfiguration
