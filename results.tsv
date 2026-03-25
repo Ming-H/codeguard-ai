@@ -1,2 +1,3 @@
 commit	feature	status	time_spent	description
 822dfb1	project-init	keep	30min	Initial project structure: backend services, scan engine, frontend, docker-compose, CI/CD
+c2127b2	rules-and-reports	keep	20min	Added security rules (Python/JS), report generator (HTML/SARIF/JSON), AI fix service, login and new project pages
