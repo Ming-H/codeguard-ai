@@ -1,0 +1,154 @@
+rules:
+  # Java Security Rules
+
+  - id: JAVA001
+    name: SQL Injection
+    severity: critical
+    description: Detects SQL injection vulnerabilities in Java
+    languages: [java]
+    patterns:
+      - pattern: "createQuery($SQL + $VAR)"
+        message: Potential SQL injection - use parameterized queries
+      - pattern: "executeQuery($SQL + $VAR)"
+        message: Potential SQL injection - use PreparedStatement
+      - pattern: "String sql = \" + $VAR"
+        message: Potential SQL injection via string concatenation
+    cwe: CWE-89
+    owasp: A03:2021-Injection
+
+  - id: JAVA002
+    name: Command Injection
+    severity: critical
+    description: Detects command injection vulnerabilities
+    languages: [java]
+    patterns:
+      - pattern: "Runtime.getRuntime().exec($VAR)"
+        message: Command injection via Runtime.exec
+      - pattern: "ProcessBuilder($VAR)"
+        message: Review ProcessBuilder usage for command injection
+    cwe: CWE-78
+    owasp: A03:2021-Injection
+
+  - id: JAVA003
+    name: Path Traversal
+    severity: high
+    description: Detects path traversal vulnerabilities
+    languages: [java]
+    patterns:
+      - pattern: "new File($VAR)"
+        message: Check for path traversal in file path
+      - pattern: "new FileInputStream($VAR)"
+        message: Check for path traversal in file input
+      - pattern: "new FileOutputStream($VAR)"
+        message: Check for path traversal in file output
+      - pattern: "Paths.get($VAR)"
+        message: Check for path traversal in path construction
+    cwe: CWE-22
+    owasp: A01:2021-Broken Access Control
+
+  - id: JAVA004
+    name: Hardcoded Credentials
+    severity: high
+    description: Detects hardcoded credentials
+    languages: [java]
+    patterns:
+      - pattern: "password = \""
+        message: Hardcoded password detected
+      - pattern: "apiKey = \""
+        message: Hardcoded API key detected
+      - pattern: "secret = \""
+        message: Hardcoded secret detected
+      - pattern: "setPassword(\""
+        message: Hardcoded password in setter
+    cwe: CWE-798
+    owasp: A07:2021-Identification and Authentication Failures
+
+  - id: JAVA005
+    name: XML External Entity
+    severity: high
+    description: Detects XXE vulnerabilities
+    languages: [java]
+    patterns:
+      - pattern: "DocumentBuilderFactory.newInstance()"
+        message: Ensure XXE protection is enabled
+      - pattern: "SAXParserFactory.newInstance()"
+        message: Ensure XXE protection is enabled
+      - pattern: "XMLReader"
+        message: Ensure XXE protection is enabled
+    cwe: CWE-611
+    owasp: A05:2021-Security Misconfiguration
+
+  - id: JAVA006
+    name: Deserialization
+    severity: critical
+    description: Detects unsafe deserialization
+    languages: [java]
+    patterns:
+      - pattern: "ObjectInputStream"
+        message: Unsafe deserialization - validate input
+      - pattern: "readObject()"
+        message: Unsafe deserialization - validate input
+      - pattern: "XMLDecoder"
+        message: XMLDecoder can lead to code execution
+    cwe: CWE-502
+    owasp: A08:2021-Software and Data Integrity Failures
+
+  - id: JAVA007
+    name: SSRF
+    severity: high
+    description: Detects Server-Side Request Forgery
+    languages: [java]
+    patterns:
+      - pattern: "URL($VAR)"
+        message: Potential SSRF - validate URL
+      - pattern: "HttpURLConnection"
+        message: Review for SSRF vulnerabilities
+      - pattern: "HttpClient.newHttpClient()"
+        message: Review for SSRF vulnerabilities
+    cwe: CWE-918
+    owasp: A10:2021-Server-Side Request Forgery
+
+  - id: JAVA008
+    name: Weak Cryptography
+    severity: medium
+    description: Detects weak cryptographic practices
+    languages: [java]
+    patterns:
+      - pattern: "MD5"
+        message: MD5 is not secure for cryptographic purposes
+      - pattern: "SHA1"
+        message: SHA1 is not secure for cryptographic purposes
+      - pattern: "DES"
+        message: DES is deprecated - use AES
+      - pattern: "RC4"
+        message: RC4 is insecure
+    cwe: CWE-327
+    owasp: A02:2021-Cryptographic Failures
+
+  - id: JAVA009
+    name: XSS
+    severity: high
+    description: Detects Cross-Site Scripting vulnerabilities
+    languages: [java]
+    patterns:
+      - pattern: "response.getWriter().write($VAR)"
+        message: Potential XSS - encode output
+      - pattern: "PrintWriter.print($VAR)"
+        message: Potential XSS - encode output
+      - pattern: "JspWriter.print($VAR)"
+        message: Potential XSS - use JSTL escape
+    cwe: CWE-79
+    owasp: A03:2021-Injection
+
+  - id: JAVA010
+    name: LDAP Injection
+    severity: high
+    description: Detects LDAP injection vulnerabilities
+    languages: [java]
+    patterns:
+      - pattern: "search($FILTER + $VAR)"
+        message: Potential LDAP injection
+      - pattern: "DirContext.search"
+        message: Review for LDAP injection
+    cwe: CWE-90
+    owasp: A03:2021-Injection

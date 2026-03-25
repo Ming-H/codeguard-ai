@@ -1,3 +1,5 @@
 commit	feature	status	time_spent	description
 822dfb1	project-init	keep	30min	Initial project structure: backend services, scan engine, frontend, docker-compose, CI/CD
 c2127b2	rules-and-reports	keep	20min	Added security rules (Python/JS), report generator (HTML/SARIF/JSON), AI fix service, login and new project pages
+9da40b2	sdk-and-cli	keep	15min	Added Python SDK with client/models/exceptions, CLI tool with scan/login/projects commands, SARIF/HTML report generation
+f872296	rules-gateway-frontend	keep	15min	Java/Go security rules, API Gateway with routing, project and scan detail pages
